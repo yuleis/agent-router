@@ -1,3 +1,5 @@
+[English](README.en.md) | [中文](README.zh-CN.md)
+
 # Agent Router（中文说明）
 
 Agent Router 是一个轻量级、与模型提供商无关的 Agent 工作流路由器，用于 Claude Code 和其它 Agent Runtime。
@@ -69,3 +71,4 @@ MIT，见 `LICENSE`。
 - `INSTALL.md` 安装与更新
 - `QUICKSTART.md` 本地工作流详解
 - `AGENT-ROUTER-MVP-PLAN.md` MVP 范围
+
