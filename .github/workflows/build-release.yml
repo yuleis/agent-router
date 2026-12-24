@@ -20,7 +20,7 @@ jobs:
             asset: agent-router-windows-x64.zip
             exe: agent-router.exe
           - os: macos-latest
-            asset: agent-router-macos-arm64.zip
+            asset: agent-router-macos.zip
             exe: agent-router
     steps:
       - uses: actions/checkout@v4
@@ -30,7 +30,7 @@ jobs:
       - name: Install build tools
         run: python -m pip install --upgrade pip pyinstaller
       - name: Build CLI executable
-        run: pyinstaller --clean --onefile --name agent-router --paths src src/agent_router/cli.py
+        run: pyinstaller --clean --onefile --name agent-router --paths src scripts/cli_entry.py
       - name: Build MCP executable
         run: pyinstaller --clean --onefile --name agent-router-mcp --paths src scripts/serve_project.py
       - name: Assemble package (Windows)
@@ -56,6 +56,14 @@ jobs:
         with:
           name: ${{ matrix.asset }}
           path: dist/${{ matrix.asset }}
+      - name: Ensure GitHub release exists
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+              --notes "Preview packages for Agent Router. This release contains portable builds." --prerelease
       - name: Upload release asset
         env:
           GH_TOKEN: ${{ github.token }}
