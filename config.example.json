@@ -1,0 +1,20 @@
+{
+  "project_id": "router-playground",
+  "root": ".",
+  "default_provider": "mock",
+  "default_model": "mock-default",
+  "allowed_providers": ["mock"],
+  "roles": {
+    "plan": {
+      "permission_mode": "read_only"
+    },
+    "develop": {
+      "permission_mode": "confirm_writes"
+    }
+  },
+  "permissions": {
+    "allow_network": false,
+    "allow_shell": false,
+    "allow_file_write": false
+  }
+}

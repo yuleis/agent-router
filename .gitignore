@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite
+*.sqlite3
+.venv/
+dist/
+build/
+*.egg-info/
+providers.json
+.router-e2e-*/
+.workflow-locks/
+sandbox/java-orders/target/
