@@ -1,4 +1,4 @@
-# Agent Router (English guide)
+[English](README.en.md) | [中文](README.zh-CN.md)`r`n`r`n# Agent Router (English guide)
 
 Agent Router is a lightweight, provider-agnostic workflow router for Claude Code and other agent runtimes.
 
@@ -69,3 +69,4 @@ MIT. See `LICENSE`.
 - `INSTALL.md` installation and update guide
 - `QUICKSTART.md` detailed local workflow guide
 - `AGENT-ROUTER-MVP-PLAN.md` MVP scope
+
