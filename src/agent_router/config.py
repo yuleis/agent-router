@@ -67,6 +67,8 @@ def load_provider_profiles(path: str | Path) -> list[ProviderProfile]:
         if not isinstance(provider_id, str) or not provider_id:
             raise ValueError("provider id must be a non-empty string")
         kind = raw.get("kind", "api_model")
+        if kind == "codex_cli":
+            kind = "agent_runtime"
         protocol = raw.get("protocol", "openai-compatible" if kind == "api_model" else "cli")
         if provider_id in ("mock", "mock-slow") or any(p.id == provider_id for p in profiles):
             raise ValueError(f"reserved or duplicate provider id: {provider_id}")

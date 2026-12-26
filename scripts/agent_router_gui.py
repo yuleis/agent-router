@@ -68,8 +68,10 @@ class RouterSetupApp:
         ttk.Label(outer, text="Provider 配置", font=("Arial", 12, "bold")).grid(row=5, column=0, columnspan=3, sticky="w")
         self._row(outer, 6, "Provider ID", self.vars["provider_id"])
         self._row(outer, 7, "显示名称", self.vars["provider_name"])
-        self._row(outer, 8, "类型", self.vars["kind"])
-        self._row(outer, 9, "协议", self.vars["protocol"])
+        ttk.Label(outer, text="类型", width=18).grid(row=8, column=0, sticky="w", padx=8, pady=6)
+        ttk.Combobox(outer, textvariable=self.vars["kind"], values=("api_model", "codex_cli"), state="normal").grid(row=8, column=1, sticky="ew", padx=8, pady=6)
+        ttk.Label(outer, text="协议", width=18).grid(row=9, column=0, sticky="w", padx=8, pady=6)
+        ttk.Combobox(outer, textvariable=self.vars["protocol"], values=("openai-compatible", "cli"), state="normal").grid(row=9, column=1, sticky="ew", padx=8, pady=6)
         self._row(outer, 10, "API 地址", self.vars["base_url"])
         self._row(outer, 11, "API Key", self.vars["api_key"], show="*")
         self._row(outer, 12, "模型列表", self.vars["models"])
@@ -107,7 +109,10 @@ class RouterSetupApp:
                 self.vars["provider_id"].set(selected.get("id", ""))
             for key in ("name", "protocol", "base_url", "api_key", "default_model", "kind"):
                 if key in selected and selected[key] is not None:
-                    self.vars[key if key != "name" else "provider_name"].set(str(selected[key]))
+                    value = selected[key]
+                    if key == "kind" and value == "agent_runtime":
+                        value = "codex_cli"
+                    self.vars[key if key != "name" else "provider_name"].set(str(value))
             self.vars["models"].set(",".join(selected.get("models", [])))
             self.status.set(f"已读取 Provider：{selected.get('id', '')}。修改后点击保存即可覆盖该条配置。")
         except Exception as exc:
@@ -116,7 +121,7 @@ class RouterSetupApp:
     def add_codex(self):
         self.vars["provider_id"].set("codex-local")
         self.vars["provider_name"].set("本机 Codex")
-        self.vars["kind"].set("agent_runtime")
+        self.vars["kind"].set("codex_cli")
         self.vars["protocol"].set("cli")
         self.vars["base_url"].set("")
         self.vars["api_key"].set("")

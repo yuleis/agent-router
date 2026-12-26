@@ -25,7 +25,7 @@
     {
       "id": "codex-local",
       "name": "本机 Codex",
-      "kind": "agent_runtime",
+      "kind": "codex_cli",
       "protocol": "cli",
       "command": "codex",
       "models": [],
