@@ -62,6 +62,7 @@ class RouterSetupApp:
         self._row(outer, 2, "项目目录", self.vars["project"], ("选择", self.pick_project))
         self._row(outer, 3, "机器级账号文件", self.vars["providers"], ("选择", self.pick_providers))
         ttk.Button(outer, text="读取已有 Provider", command=self.load_existing).grid(row=3, column=2, padx=8)
+        ttk.Button(outer, text="添加本机 Codex", command=self.add_codex).grid(row=3, column=3, padx=8)
         sep = ttk.Separator(outer)
         sep.grid(row=4, column=0, columnspan=3, sticky="ew", pady=8)
         ttk.Label(outer, text="Provider 配置", font=("Arial", 12, "bold")).grid(row=5, column=0, columnspan=3, sticky="w")
@@ -111,6 +112,17 @@ class RouterSetupApp:
             self.status.set(f"已读取 Provider：{selected.get('id', '')}。修改后点击保存即可覆盖该条配置。")
         except Exception as exc:
             messagebox.showerror("读取失败", str(exc))
+
+    def add_codex(self):
+        self.vars["provider_id"].set("codex-local")
+        self.vars["provider_name"].set("本机 Codex")
+        self.vars["kind"].set("agent_runtime")
+        self.vars["protocol"].set("cli")
+        self.vars["base_url"].set("")
+        self.vars["api_key"].set("")
+        self.vars["models"].set("")
+        self.vars["default_model"].set("")
+        self.status.set("已填入本机 Codex 配置。保存前请确认当前电脑已安装并登录 codex CLI。")
 
     def _provider(self):
         kind = self.vars["kind"].get().strip() or "api_model"

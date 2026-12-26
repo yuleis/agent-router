@@ -150,6 +150,8 @@ macOS    ~/.agent-router/providers.json
 - API Provider 需要在 `providers.json` 中配置地址、协议、Key 和模型。
 - Codex Provider 需要另外在本机安装并登录 Codex CLI，Router 调用本机 CLI，不保存 Codex 登录信息。
 - OpenCode API Provider 需要填写自己的 OpenCode API Key，并按服务商要求填写地址和请求头配置。
+- GUI 中可以点击“添加本机 Codex”配置 Codex。它使用本机已登录的 `codex` CLI，不填写 API Key。没有安装 Codex 的电脑可以完全跳过它。
+- 其他兼容服务也可以新增 Provider。常见的 OpenAI 兼容服务只需填写 Provider ID、API 地址、Key、模型列表和默认模型。需要特殊协议或 CLI 的服务，后续再增加对应适配器。
 - mock Provider 只用于本地验证流程，不代表真实模型能力。
 
 ## 9. 更新
