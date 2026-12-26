@@ -29,7 +29,8 @@ class RouterSetupApp:
         root.minsize(650, 560)
         self.vars = {name: tk.StringVar() for name in (
             "project", "provider_id", "provider_name", "protocol", "base_url",
-            "api_key", "models", "default_model", "kind", "roles")}
+            "api_key", "models", "default_model", "kind", "roles", "plan_model",
+            "develop_model", "review_model")}
         self.vars["providers"] = tk.StringVar(value=str(user_home() / "providers.json"))
         self.vars["project"].set(str(Path.cwd()))
         self.vars["provider_id"].set("zhipu-main")
@@ -37,6 +38,9 @@ class RouterSetupApp:
         self.vars["protocol"].set("openai-compatible")
         self.vars["kind"].set("api_model")
         self.vars["roles"].set("plan,develop,review")
+        self.vars["plan_model"].set("")
+        self.vars["develop_model"].set("")
+        self.vars["review_model"].set("")
         self.status = tk.StringVar(value="填写配置后点击“保存并接入项目”。")
         self._build()
 
@@ -68,10 +72,13 @@ class RouterSetupApp:
         self._row(outer, 12, "模型列表", self.vars["models"])
         self._row(outer, 13, "默认模型", self.vars["default_model"])
         self._row(outer, 14, "启用角色", self.vars["roles"])
-        ttk.Label(outer, text="角色用逗号分隔。Codex 可把类型设为 agent_runtime，协议设为 cli，地址和 Key 留空。", wraplength=650).grid(row=15, column=0, columnspan=3, sticky="w", padx=8)
-        ttk.Button(outer, text="保存并接入项目", command=self.apply).grid(row=16, column=0, columnspan=3, sticky="ew", padx=8, pady=(18, 8), ipady=7)
-        ttk.Button(outer, text="打开发布包使用文档", command=self.show_help).grid(row=17, column=0, columnspan=3, sticky="ew", padx=8)
-        ttk.Label(outer, textvariable=self.status, foreground="#245b2a", wraplength=650).grid(row=18, column=0, columnspan=3, sticky="w", padx=8, pady=12)
+        self._row(outer, 15, "plan 模型（可选）", self.vars["plan_model"])
+        self._row(outer, 16, "develop 模型（可选）", self.vars["develop_model"])
+        self._row(outer, 17, "review 模型（可选）", self.vars["review_model"])
+        ttk.Label(outer, text="角色用逗号分隔。每个角色可填写不同模型，留空则使用默认模型。工作流在 Claude Code 中通过 /ag-flow 选择。", wraplength=650).grid(row=18, column=0, columnspan=3, sticky="w", padx=8)
+        ttk.Button(outer, text="保存并接入项目", command=self.apply).grid(row=19, column=0, columnspan=3, sticky="ew", padx=8, pady=(18, 8), ipady=7)
+        ttk.Button(outer, text="打开发布包使用文档", command=self.show_help).grid(row=20, column=0, columnspan=3, sticky="ew", padx=8)
+        ttk.Label(outer, textvariable=self.status, foreground="#245b2a", wraplength=650).grid(row=21, column=0, columnspan=3, sticky="w", padx=8, pady=12)
 
     def pick_project(self):
         path = filedialog.askdirectory(title="选择项目根目录")
@@ -118,7 +125,8 @@ class RouterSetupApp:
             cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
             cfg.update({"project_id": project.name, "root": ".", "default_provider": provider["id"], "default_model": provider.get("default_model")})
             cfg["allowed_providers"] = sorted(set(cfg.get("allowed_providers", [])) | {provider["id"], "mock", "mock-slow"})
-            cfg["roles"] = {role.strip(): {"provider": provider["id"], "model": provider.get("default_model"), "permission_mode": "confirm_writes" if role.strip() == "develop" else "read_only"} for role in self.vars["roles"].get().split(",") if role.strip()}
+            role_models = {"plan": self.vars["plan_model"].get().strip(), "develop": self.vars["develop_model"].get().strip(), "review": self.vars["review_model"].get().strip()}
+            cfg["roles"] = {role.strip(): {"provider": provider["id"], "model": role_models.get(role.strip()) or provider.get("default_model"), "permission_mode": "confirm_writes" if role.strip() == "develop" else "read_only"} for role in self.vars["roles"].get().split(",") if role.strip()}
             cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             state = user_home() / "projects" / project.name
             state.mkdir(parents=True, exist_ok=True)
