@@ -61,6 +61,7 @@ class RouterSetupApp:
         ttk.Label(outer, text="首次使用只需选择项目并填写自己的 Provider。密钥只保存在本机，不会上传。", wraplength=650).grid(row=1, column=0, columnspan=3, sticky="w", pady=(0, 12))
         self._row(outer, 2, "项目目录", self.vars["project"], ("选择", self.pick_project))
         self._row(outer, 3, "机器级账号文件", self.vars["providers"], ("选择", self.pick_providers))
+        ttk.Button(outer, text="读取已有 Provider", command=self.load_existing).grid(row=3, column=2, padx=8)
         sep = ttk.Separator(outer)
         sep.grid(row=4, column=0, columnspan=3, sticky="ew", pady=8)
         ttk.Label(outer, text="Provider 配置", font=("Arial", 12, "bold")).grid(row=5, column=0, columnspan=3, sticky="w")
@@ -91,6 +92,25 @@ class RouterSetupApp:
         path = filedialog.asksaveasfilename(title="选择机器级 providers.json", defaultextension=".json", filetypes=[("JSON", "*.json")])
         if path:
             self.vars["providers"].set(path)
+
+    def load_existing(self):
+        try:
+            path = Path(self.vars["providers"].get()).expanduser()
+            data = json.loads(path.read_text(encoding="utf-8"))
+            profiles = data.get("providers", [])
+            selected = next((item for item in profiles if item.get("id") == self.vars["provider_id"].get().strip()), None)
+            if selected is None:
+                if not profiles:
+                    raise ValueError("账号文件中没有 Provider")
+                selected = profiles[0]
+                self.vars["provider_id"].set(selected.get("id", ""))
+            for key in ("name", "protocol", "base_url", "api_key", "default_model", "kind"):
+                if key in selected and selected[key] is not None:
+                    self.vars[key if key != "name" else "provider_name"].set(str(selected[key]))
+            self.vars["models"].set(",".join(selected.get("models", [])))
+            self.status.set(f"已读取 Provider：{selected.get('id', '')}。修改后点击保存即可覆盖该条配置。")
+        except Exception as exc:
+            messagebox.showerror("读取失败", str(exc))
 
     def _provider(self):
         kind = self.vars["kind"].get().strip() or "api_model"
