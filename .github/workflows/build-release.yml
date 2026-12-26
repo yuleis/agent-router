@@ -17,10 +17,10 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            asset: agent-router-windows-x64.zip
+            asset: agent-router-windows-x64-${{ github.ref_name }}.zip
             exe: agent-router.exe
           - os: macos-15
-            asset: agent-router-macos.zip
+            asset: agent-router-macos-${{ github.ref_name }}.zip
             exe: agent-router
     steps:
       - uses: actions/checkout@v4

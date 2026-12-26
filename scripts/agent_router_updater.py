@@ -19,12 +19,12 @@ def latest_asset() -> tuple[str, str]:
     request = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json", "User-Agent": "agent-router-updater"})
     with urllib.request.urlopen(request, timeout=30) as response:
         releases = json.load(response)
-    wanted = "agent-router-windows-x64.zip" if os.name == "nt" else "agent-router-macos.zip"
+    wanted = "agent-router-windows-x64-" if os.name == "nt" else "agent-router-macos-"
     for release in releases:
         if release.get("draft"):
             continue
         for asset in release.get("assets", []):
-            if asset.get("name") == wanted:
+            if str(asset.get("name", "")).startswith(wanted) and str(asset.get("name", "")).endswith(".zip"):
                 return release.get("tag_name", "latest"), asset["browser_download_url"]
     raise RuntimeError(f"latest release has no {wanted}")
 
