@@ -46,7 +46,7 @@ jobs:
           Copy-Item dist/agent-router-mcp.exe package/agent-router-mcp.exe
           Copy-Item dist/agent-router-config.exe package/agent-router-config.exe
           Copy-Item dist/agent-router-update.exe package/agent-router-update.exe
-          Copy-Item README.md,README.en.md,README.zh-CN.md,RELEASE-USER-GUIDE.zh-CN.md,INSTALL.md,providers.example.json,config.example.json,LICENSE package/
+          Copy-Item README.md,README.en.md,README.zh-CN.md,RELEASE-USER-GUIDE.zh-CN.md,USER-GUIDE-LATEST.zh-CN.md,INSTALL.md,providers.example.json,config.example.json,LICENSE package/
           Copy-Item .claude/commands package/claude-commands -Recurse
           Compress-Archive -Path package/* -DestinationPath dist/${{ matrix.asset }} -Force
       - name: Assemble package (macOS)
@@ -57,7 +57,7 @@ jobs:
           cp dist/agent-router-mcp package/agent-router-mcp
           cp dist/agent-router-config package/agent-router-config
           cp dist/agent-router-update package/agent-router-update
-          cp README.md README.en.md README.zh-CN.md RELEASE-USER-GUIDE.zh-CN.md INSTALL.md providers.example.json config.example.json LICENSE package/
+          cp README.md README.en.md README.zh-CN.md RELEASE-USER-GUIDE.zh-CN.md USER-GUIDE-LATEST.zh-CN.md INSTALL.md providers.example.json config.example.json LICENSE package/
           cp -R .claude/commands package/claude-commands
           chmod +x package/agent-router package/agent-router-mcp
           cd package && zip -r "../dist/${{ matrix.asset }}" .
