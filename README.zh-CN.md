@@ -2,6 +2,16 @@
 
 # Agent Router（中文说明）
 
+新电脑请从 [GitHub Releases](https://github.com/yuleis/agent-router/releases) 下载 ZIP，不需要下载源码。解压后运行 `agent-router-config`，完整使用步骤见发布包中的 `使用说明.zh-CN.md`。
+
+## 配置层级
+
+- **程序级**：Router、GUI、MCP 和升级器所在的程序目录。
+- **机器级**：Provider 账号、API Key、Codex CLI 登录状态和本机工作流数据库，位于用户目录下。
+- **项目级**：项目的 `agent-router.json`、`.mcp.json`、Claude Code 命令、角色模型和权限。每个项目可以独立配置。
+
+GUI 接入项目时只写入项目级配置，不会把 API Key 复制到项目中。
+
 Agent Router 是一个轻量级、与模型提供商无关的 Agent 工作流路由器，用于 Claude Code 和其它 Agent Runtime。
 
 > **当前状态：0.1.x 测试预览版**

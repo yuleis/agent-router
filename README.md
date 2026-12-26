@@ -2,6 +2,8 @@
 
 # Agent Router
 
+For a new computer, download the Windows or macOS ZIP from [GitHub Releases](https://github.com/yuleis/agent-router/releases). No source checkout is required. Run `agent-router-config` after extraction. The package includes `使用说明.zh-CN.md` for the complete Chinese guide.
+
 Agent Router is a lightweight, provider-agnostic workflow router for Claude Code and other agent runtimes.
 
 > **Status: 0.1.x experimental preview**
