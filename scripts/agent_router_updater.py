@@ -12,17 +12,20 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-API = "https://api.github.com/repos/yuleis/agent-router/releases/latest"
+API = "https://api.github.com/repos/yuleis/agent-router/releases?per_page=20"
 
 
 def latest_asset() -> tuple[str, str]:
     request = urllib.request.Request(API, headers={"Accept": "application/vnd.github+json", "User-Agent": "agent-router-updater"})
     with urllib.request.urlopen(request, timeout=30) as response:
-        release = json.load(response)
+        releases = json.load(response)
     wanted = "agent-router-windows-x64.zip" if os.name == "nt" else "agent-router-macos.zip"
-    for asset in release.get("assets", []):
-        if asset.get("name") == wanted:
-            return release.get("tag_name", "latest"), asset["browser_download_url"]
+    for release in releases:
+        if release.get("draft"):
+            continue
+        for asset in release.get("assets", []):
+            if asset.get("name") == wanted:
+                return release.get("tag_name", "latest"), asset["browser_download_url"]
     raise RuntimeError(f"latest release has no {wanted}")
 
 

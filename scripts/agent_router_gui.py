@@ -159,6 +159,8 @@ class RouterSetupApp:
         if not updater.exists():
             messagebox.showwarning("无法升级", "当前发布包没有包含升级程序，请下载最新 Release。")
             return
+        if not messagebox.askyesno("检查更新", "将检查 GitHub Release。发现新版本后会下载并替换程序文件，账号和项目配置会保留。继续吗？"):
+            return
         self.status.set("正在检查最新版本，配置窗口会关闭，账号和项目配置会保留。")
         self.root.after(200, lambda: (subprocess.Popen([str(updater), "--install-dir", str(bundle_root())]), self.root.destroy()))
 
