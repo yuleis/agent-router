@@ -165,6 +165,20 @@ macOS    ~/.agent-router/providers.json
 
 更新包不会自动覆盖你的账号配置，也不会迁移其他电脑上的数据库和聊天历史。
 
+### 升级时会不会丢账号
+
+不会。升级器只更新当前 Agent Router 程序目录中的可执行文件、命令模板和说明文档。以下内容位于用户目录或项目目录，升级时会保留：
+
+```text
+~/.agent-router/providers.json
+~/.agent-router/projects/
+项目目录/agent-router.json
+项目目录/.mcp.json
+项目目录/.claude/commands/
+```
+
+API Key 不会重新生成，也不会上传。升级前仍建议备份 `providers.json`。
+
 ## 10. 当前版本的边界
 
 当前发布包是便携式 ZIP，不是 MSI、DMG 或 PKG 安装器。它已经不需要 Python 和源码，但项目接入仍需要把 MCP 配置和命令模板放进目标项目。后续接口稳定后，再增加真正的系统安装器和图形化账号配置工具。
