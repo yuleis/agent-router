@@ -71,9 +71,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
-            gh release create "$GITHUB_REF_NAME" --title "Agent Router 当前测试版 $GITHUB_REF_NAME" \
-              --notes "Agent Router 当前测试版，包含 Windows 和 macOS 便携包。" 
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+              gh release create "$GITHUB_REF_NAME" --title "Agent Router $GITHUB_REF_NAME" \
+                --notes "Preview release of Agent Router with Windows and macOS portable packages." --prerelease
+            else
+              gh release create "$GITHUB_REF_NAME" --title "Agent Router $GITHUB_REF_NAME" \
+                --notes "Stable release of Agent Router with Windows and macOS packages."
+            fi
+          fi
       - name: Upload release asset
         env:
           GH_TOKEN: ${{ github.token }}
