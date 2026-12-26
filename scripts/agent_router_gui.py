@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tkinter as tk
 from pathlib import Path
@@ -78,7 +79,8 @@ class RouterSetupApp:
         ttk.Label(outer, text="角色用逗号分隔。每个角色可填写不同模型，留空则使用默认模型。工作流在 Claude Code 中通过 /ag-flow 选择。", wraplength=650).grid(row=18, column=0, columnspan=3, sticky="w", padx=8)
         ttk.Button(outer, text="保存并接入项目", command=self.apply).grid(row=19, column=0, columnspan=3, sticky="ew", padx=8, pady=(18, 8), ipady=7)
         ttk.Button(outer, text="打开发布包使用文档", command=self.show_help).grid(row=20, column=0, columnspan=3, sticky="ew", padx=8)
-        ttk.Label(outer, textvariable=self.status, foreground="#245b2a", wraplength=650).grid(row=21, column=0, columnspan=3, sticky="w", padx=8, pady=12)
+        ttk.Button(outer, text="检查并升级 Agent Router", command=self.update).grid(row=21, column=0, columnspan=3, sticky="ew", padx=8, pady=(8, 0))
+        ttk.Label(outer, textvariable=self.status, foreground="#245b2a", wraplength=650).grid(row=22, column=0, columnspan=3, sticky="w", padx=8, pady=12)
 
     def pick_project(self):
         path = filedialog.askdirectory(title="选择项目根目录")
@@ -151,6 +153,14 @@ class RouterSetupApp:
 
     def show_help(self):
         messagebox.showinfo("使用提示", "下载 Release ZIP，解压后运行本程序。填写项目目录和 Provider，点击保存并接入项目。不要下载 Source code。")
+
+    def update(self):
+        updater = bundle_root() / ("agent-router-update.exe" if os.name == "nt" else "agent-router-update")
+        if not updater.exists():
+            messagebox.showwarning("无法升级", "当前发布包没有包含升级程序，请下载最新 Release。")
+            return
+        self.status.set("正在检查最新版本，配置窗口会关闭，账号和项目配置会保留。")
+        self.root.after(200, lambda: (subprocess.Popen([str(updater), "--install-dir", str(bundle_root())]), self.root.destroy()))
 
 
 def main():
