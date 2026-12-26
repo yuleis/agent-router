@@ -22,6 +22,14 @@ def user_home() -> Path:
     return Path.home() / ".agent-router"
 
 
+def user_claude_config() -> Path:
+    return Path.home() / ".claude.json"
+
+
+def default_config_path() -> Path:
+    return user_home() / "defaults.json"
+
+
 class RouterSetupApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
@@ -82,9 +90,10 @@ class RouterSetupApp:
         self._row(outer, 17, "review 模型（可选）", self.vars["review_model"])
         ttk.Label(outer, text="角色用逗号分隔。每个角色可填写不同模型，留空则使用默认模型。工作流在 Claude Code 中通过 /ag-flow 选择。", wraplength=650).grid(row=18, column=0, columnspan=3, sticky="w", padx=8)
         ttk.Button(outer, text="保存并接入项目", command=self.apply).grid(row=19, column=0, columnspan=3, sticky="ew", padx=8, pady=(18, 8), ipady=7)
-        ttk.Button(outer, text="打开发布包使用文档", command=self.show_help).grid(row=20, column=0, columnspan=3, sticky="ew", padx=8)
-        ttk.Button(outer, text="检查并升级 Agent Router", command=self.update).grid(row=21, column=0, columnspan=3, sticky="ew", padx=8, pady=(8, 0))
-        ttk.Label(outer, textvariable=self.status, foreground="#245b2a", wraplength=650).grid(row=22, column=0, columnspan=3, sticky="w", padx=8, pady=12)
+        ttk.Button(outer, text="保存为用户默认", command=self.save_defaults).grid(row=20, column=0, columnspan=3, sticky="ew", padx=8)
+        ttk.Button(outer, text="打开发布包使用文档", command=self.show_help).grid(row=21, column=0, columnspan=3, sticky="ew", padx=8)
+        ttk.Button(outer, text="检查并升级 Agent Router", command=self.update).grid(row=22, column=0, columnspan=3, sticky="ew", padx=8, pady=(8, 0))
+        ttk.Label(outer, textvariable=self.status, foreground="#245b2a", wraplength=650).grid(row=23, column=0, columnspan=3, sticky="w", padx=8, pady=12)
 
     def pick_project(self):
         path = filedialog.askdirectory(title="选择项目根目录")
@@ -143,6 +152,25 @@ class RouterSetupApp:
             profile["command"] = "codex"
         return profile
 
+    def _default_config(self, provider):
+        role_models = {"plan": self.vars["plan_model"].get().strip(), "develop": self.vars["develop_model"].get().strip(), "review": self.vars["review_model"].get().strip()}
+        return {"default_provider": provider["id"], "default_model": provider.get("default_model"),
+                "allowed_providers": ["mock", "mock-slow", provider["id"]],
+                "roles": {role.strip(): {"provider": provider["id"], "model": role_models.get(role.strip()) or provider.get("default_model"), "permission_mode": "confirm_writes" if role.strip() == "develop" else "read_only"} for role in self.vars["roles"].get().split(",") if role.strip()}}
+
+    def save_defaults(self):
+        try:
+            provider = self._provider()
+            if not provider["id"]:
+                raise ValueError("Provider ID 不能为空")
+            path = default_config_path()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(self._default_config(provider), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            self.status.set(f"用户默认配置已保存：{path}。已有项目不会被覆盖，新项目会复制这份配置。")
+            messagebox.showinfo("已保存", "用户默认配置已保存。已有项目配置不会自动改变。")
+        except Exception as exc:
+            messagebox.showerror("保存失败", str(exc))
+
     def apply(self):
         try:
             project = Path(self.vars["project"].get()).expanduser().resolve(strict=True)
@@ -161,28 +189,34 @@ class RouterSetupApp:
             data["providers"] = [p for p in data["providers"] if p.get("id") != provider["id"]] + [provider]
             providers_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             cfg_path = project / "agent-router.json"
-            cfg = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
-            cfg.update({"project_id": project.name, "root": ".", "default_provider": provider["id"], "default_model": provider.get("default_model")})
-            cfg["allowed_providers"] = sorted(set(cfg.get("allowed_providers", [])) | {provider["id"], "mock", "mock-slow"})
             role_models = {"plan": self.vars["plan_model"].get().strip(), "develop": self.vars["develop_model"].get().strip(), "review": self.vars["review_model"].get().strip()}
-            cfg["roles"] = {role.strip(): {"provider": provider["id"], "model": role_models.get(role.strip()) or provider.get("default_model"), "permission_mode": "confirm_writes" if role.strip() == "develop" else "read_only"} for role in self.vars["roles"].get().split(",") if role.strip()}
-            cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            state = user_home() / "projects" / project.name
+            defaults = default_config_path()
+            if defaults.exists():
+                cfg = json.loads(defaults.read_text(encoding="utf-8"))
+            else:
+                cfg = self._default_config(provider)
+                defaults.parent.mkdir(parents=True, exist_ok=True)
+                defaults.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            if not cfg_path.exists():
+                cfg["project_id"] = project.name
+                cfg["root"] = "."
+                cfg_path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            state = project / ".agent-router"
             state.mkdir(parents=True, exist_ok=True)
             exe = Path(sys.executable).resolve().parent / ("agent-router-mcp.exe" if os.name == "nt" else "agent-router-mcp")
-            mcp = project / ".mcp.json"
-            mcp_data = json.loads(mcp.read_text(encoding="utf-8")) if mcp.exists() else {}
-            mcp_data.setdefault("mcpServers", {})["agent-router"] = {"command": str(exe), "args": [], "env": {"AGENT_ROUTER_PROVIDERS": str(providers_path), "AGENT_ROUTER_DB": str(state / "tasks.db"), "AGENT_ROUTER_PROJECT_CONFIG": str(cfg_path)}}
-            mcp.write_text(json.dumps(mcp_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            claude_config = user_claude_config()
+            claude_data = json.loads(claude_config.read_text(encoding="utf-8")) if claude_config.exists() else {}
+            claude_data.setdefault("mcpServers", {})["agent-router"] = {"command": str(exe), "args": [], "env": {"AGENT_ROUTER_PROVIDERS": str(providers_path), "AGENT_ROUTER_DB": ".agent-router/tasks.db", "AGENT_ROUTER_PROJECT_CONFIG": "agent-router.json"}}
+            claude_config.write_text(json.dumps(claude_data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             commands = bundle_root() / "claude-commands"
             if commands.is_dir():
-                target = project / ".claude" / "commands"
+                target = Path.home() / ".claude" / "commands"
                 target.mkdir(parents=True, exist_ok=True)
                 for source in commands.glob("ag-*.md"):
                     destination = target / source.name
                     if not destination.exists():
                         shutil.copy2(source, destination)
-            self.status.set(f"已完成：Provider 已保存，项目已接入，Claude Code 命令已安装到该项目。请重启 Claude Code，然后执行 /ag-doctor。\n账号文件：{providers_path}")
+            self.status.set(f"已完成：Provider 已保存，用户级 MCP 和命令已安装，项目默认配置已生成。请重启 Claude Code，然后执行 /ag-doctor。\n账号文件：{providers_path}")
             messagebox.showinfo("完成", "配置已保存并接入项目。请重启 Claude Code 后执行 /ag-doctor。")
         except Exception as exc:
             self.status.set(f"失败：{exc}")
