@@ -182,7 +182,7 @@ class RouterSetupApp:
                     destination = target / source.name
                     if not destination.exists():
                         shutil.copy2(source, destination)
-            self.status.set(f"已完成：Provider 已保存，项目已接入。请重启 Claude Code，然后执行 /ag-doctor。\n账号文件：{providers_path}")
+            self.status.set(f"已完成：Provider 已保存，项目已接入，Claude Code 命令已安装到该项目。请重启 Claude Code，然后执行 /ag-doctor。\n账号文件：{providers_path}")
             messagebox.showinfo("完成", "配置已保存并接入项目。请重启 Claude Code 后执行 /ag-doctor。")
         except Exception as exc:
             self.status.set(f"失败：{exc}")

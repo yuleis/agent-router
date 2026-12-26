@@ -19,7 +19,7 @@ jobs:
           - os: windows-latest
             asset: agent-router-windows-x64.zip
             exe: agent-router.exe
-          - os: macos-14
+          - os: macos-15
             asset: agent-router-macos.zip
             exe: agent-router
     steps:
